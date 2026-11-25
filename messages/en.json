@@ -54,7 +54,7 @@
     "dindinStatus": "ACTIVE",
     "forgeDescription": "Gallery of Forge's specialized agents (orchestrator + team), with the full prompt and live search of the public repository.",
     "forgeStatus": "coming soon",
-    "mindDescription": "Generic personal knowledge base, versioned and integrated with Claude Code — clone it and build your own project 'mind'.",
+    "mindDescription": "Memory, Insight & Networked Decisions: a generic personal knowledge base, versioned and integrated with Claude Code — clone it and build your own project 'mind'.",
     "mindStatus": "open source",
     "micareDescription": "Digital prenatal card: visit and exam records kept by the healthcare provider, with read-only access for the patient.",
     "micareStatus": "coming soon"
