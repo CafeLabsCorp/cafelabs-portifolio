@@ -12,8 +12,8 @@
   --color-sandbox-text: var(--verde-sandbox-texto);
   --color-muted: var(--texto-suave);
 
-  /* Isso cria as classes font-poppins, font-inter, font-fira */
-  --font-poppins: var(--font-poppins), sans-serif;
+  /* Isso cria as classes font-impulso, font-inter, font-fira */
+  --font-impulso: var(--font-impulso), sans-serif;
   --font-inter: var(--font-inter), sans-serif;
   --font-fira: var(--font-fira-code), monospace;
 }
@@ -48,6 +48,11 @@ html {
     --borda-sutil: #2A2626;
     --verde-sandbox-texto: #00E699;
     --texto-suave: #A39A94;
+  }
+
+  /* Impulso tem um peso so: sem negrito sintetico */
+  .font-impulso {
+    font-synthesis: none;
   }
 
   body {

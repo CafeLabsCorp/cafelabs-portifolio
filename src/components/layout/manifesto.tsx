@@ -51,7 +51,7 @@ export function Manifesto() {
         >
           {/* Lado Esquerdo: O Título e o Conceito */}
           <div className="flex flex-col gap-6">
-            <motion.h2 variants={itemVariants} className="font-poppins text-3xl md:text-5xl font-bold tracking-tight">
+            <motion.h2 variants={itemVariants} className="font-impulso text-3xl md:text-5xl font-bold tracking-tight">
               {t("headingLine1")} <br />
               <span className="text-accent">{t("headingLine2")}</span>
             </motion.h2>
@@ -81,7 +81,7 @@ export function Manifesto() {
                   {pilar.icon}
                 </div>
                 <div>
-                  <h3 className="font-poppins font-semibold text-xl mb-2">
+                  <h3 className="font-impulso font-semibold text-xl mb-2">
                     {t(pilar.titleKey)}
                   </h3>
                   <p className="font-inter text-foreground/70 leading-relaxed">

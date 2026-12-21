@@ -92,7 +92,7 @@ export function BentoGrid() {
     <section id="laboratorio" className="w-full max-w-6xl mx-auto px-6 py-24 sm:py-32">
       {/* Cabeçalho da Seção */}
       <div className="mb-12 md:mb-16">
-        <h2 className="font-poppins text-3xl md:text-5xl font-bold tracking-tight mb-4">
+        <h2 className="font-impulso text-3xl md:text-5xl font-bold tracking-tight mb-4">
           {t("heading")}
         </h2>
         <p className="font-inter text-foreground/70 max-w-2xl text-lg">
@@ -160,7 +160,7 @@ export function BentoGrid() {
                       <Icon className="w-5 h-5 text-foreground" />
                     ) : null}
                   </div>
-                  <h3 className="font-poppins text-2xl font-semibold">
+                  <h3 className="font-impulso text-2xl font-semibold">
                     {projeto.title}
                   </h3>
                 </div>

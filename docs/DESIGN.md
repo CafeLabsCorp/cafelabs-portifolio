@@ -48,7 +48,7 @@ removing the `.dark` class on `<html>`.
 
 | Token (Tailwind class) | Font | Usage |
 | --- | --- | --- |
-| `font-poppins` | Poppins (weights 400/600/700/900, via `next/font/google`) | Headings, logotype, section titles, CTAs |
+| `font-impulso` | Café Labs Impulso (single weight, self-hosted woff2 in `src/fonts`, OFL) | Headings, logotype, section titles, CTAs |
 | `font-inter` | Inter (via `next/font/google`) | Body text, UI, navigation — the `<body>`'s default font |
 | `font-fira` | Fira Code (via `next/font/google`, `--font-fira-code` variable) | "Terminal style" elements: status badges (`[ status: ativo ]`), technology stack tags, decorative comments (`/* Diretriz Operacional v1.0 */`), footer copyright |
 

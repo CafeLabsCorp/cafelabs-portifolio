@@ -48,7 +48,7 @@ export function Hero() {
         </motion.div>
 
         {/* Título Principal */}
-        <motion.h1 variants={itemVariants} className="font-poppins text-5xl md:text-7xl font-black tracking-tight leading-[1.1] mb-6">
+        <motion.h1 variants={itemVariants} className="font-impulso text-5xl md:text-7xl font-black tracking-tight leading-[1.1] mb-6">
           {t("titleLine1")}<br className="hidden md:block" />
           <span className="text-accent"> {t("titleLine2")}</span>
         </motion.h1>
@@ -64,7 +64,7 @@ export function Hero() {
         <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
           <Link
             href="#laboratorio"
-            className="group w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 bg-accent text-on-accent rounded-full font-poppins font-semibold hover:opacity-90 hover:scale-105 transition-all"
+            className="group w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 bg-accent text-on-accent rounded-full font-impulso font-semibold hover:opacity-90 hover:scale-105 transition-all"
           >
             {t("ctaPrimary")}
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -72,7 +72,7 @@ export function Hero() {
 
           <Link
             href="#manifesto"
-            className="group w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 border border-borderUI bg-transparent rounded-full font-poppins font-semibold hover:bg-foreground/5 transition-all"
+            className="group w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 border border-borderUI bg-transparent rounded-full font-impulso font-semibold hover:bg-foreground/5 transition-all"
           >
             <Terminal className="w-4 h-4 text-foreground/50 group-hover:text-foreground transition-colors" />
             {t("ctaSecondary")}

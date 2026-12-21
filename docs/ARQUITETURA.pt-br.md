@@ -65,7 +65,7 @@ Não há roteamento além da própria home — `src/app/[locale]/page.tsx` é a
   valida contra `routing.locales` via `hasLocale()` e chama `notFound()` se
   inválido.
 - Carrega 3 fontes do Google via `next/font`: Inter (`--font-inter`, corpo/UI),
-  Poppins (`--font-poppins`, headings/logo), Fira Code (`--font-fira-code`,
+  Café Labs Impulso (`--font-impulso`, headings/logo, `next/font/local`), Fira Code (`--font-fira-code`,
   texto estilo "código"/tags de status).
 - Envolve tudo em `NextIntlClientProvider` (disponibiliza as traduções para
   componentes client), depois `ThemeProvider` (`next-themes`,

@@ -74,7 +74,7 @@ export function Setores() {
       <div className="max-w-6xl mx-auto px-6">
 
         <div className="text-center mb-16">
-          <h2 className="font-poppins text-3xl md:text-5xl font-bold tracking-tight mb-4">
+          <h2 className="font-impulso text-3xl md:text-5xl font-bold tracking-tight mb-4">
             {t("heading")}
           </h2>
           <p className="font-inter text-foreground/70 max-w-2xl mx-auto text-lg">
@@ -99,7 +99,7 @@ export function Setores() {
                   O conteúdo por baixo é só easter egg (nunca o setor real) e fica fora do leitor de tela. */}
               <div aria-hidden={setor.isLocked || undefined} className={`transition-all duration-300 ${setor.isLocked ? "blur-[6px] opacity-30 select-none pointer-events-none grayscale" : "hover:border-accent/30"}`}>
                 {setor.icon}
-                <h3 className="font-poppins text-2xl font-semibold mb-1">
+                <h3 className="font-impulso text-2xl font-semibold mb-1">
                   {t(setor.titleKey)}
                 </h3>
                 <p className="font-fira text-sm text-accent mb-6">

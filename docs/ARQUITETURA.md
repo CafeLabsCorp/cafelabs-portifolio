@@ -65,7 +65,7 @@ only routing that exists is the locale prefix itself (`/pt/...` vs.
   validates it against `routing.locales` via `hasLocale()` and calls
   `notFound()` if invalid.
 - Loads 3 Google fonts via `next/font`: Inter (`--font-inter`, body/UI),
-  Poppins (`--font-poppins`, headings/logo), Fira Code (`--font-fira-code`,
+  Café Labs Impulso (`--font-impulso`, headings/logo, `next/font/local`), Fira Code (`--font-fira-code`,
   "code style" text/status tags).
 - Wraps everything in `NextIntlClientProvider` (makes translations available
   to client components), then `ThemeProvider` (`next-themes`,

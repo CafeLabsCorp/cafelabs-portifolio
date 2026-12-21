@@ -81,7 +81,7 @@ export function Header() {
             )}
           </div>
 
-          <span className="font-poppins font-bold text-xl tracking-tight">Café Labs</span>
+          <span className="font-impulso font-bold text-xl tracking-tight">Café Labs</span>
         </Link>
 
         {/* Navegação Desktop */}
@@ -106,7 +106,7 @@ export function Header() {
           <a
             href="#contato"
             onClick={(e) => handleScroll(e, "#contato")}
-            className="hidden md:flex bg-foreground text-background font-poppins text-sm font-semibold px-5 py-2 rounded-full hover:scale-105 transition-transform cursor-pointer"
+            className="hidden md:flex bg-foreground text-background font-impulso text-sm font-semibold px-5 py-2 rounded-full hover:scale-105 transition-transform cursor-pointer"
           >
             {t("cta")}
           </a>
@@ -165,7 +165,7 @@ export function Header() {
               <a
                 href="#contato"
                 onClick={(e) => handleScroll(e, "#contato")}
-                className="flex items-center justify-center w-full bg-foreground text-background font-poppins text-base font-semibold px-5 py-4 rounded-full active:scale-95 transition-transform cursor-pointer"
+                className="flex items-center justify-center w-full bg-foreground text-background font-impulso text-base font-semibold px-5 py-4 rounded-full active:scale-95 transition-transform cursor-pointer"
               >
                 {t("cta")}
               </a>

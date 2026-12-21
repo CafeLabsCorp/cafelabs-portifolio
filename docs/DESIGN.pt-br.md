@@ -47,7 +47,7 @@ removendo a classe `.dark` no `<html>`.
 
 | Token (classe Tailwind) | Fonte | Uso |
 | --- | --- | --- |
-| `font-poppins` | Poppins (pesos 400/600/700/900, via `next/font/google`) | Headings, logotipo, títulos de seção, CTAs |
+| `font-impulso` | Café Labs Impulso (peso único, woff2 próprio em `src/fonts`, OFL) | Headings, logotipo, títulos de seção, CTAs |
 | `font-inter` | Inter (via `next/font/google`) | Corpo de texto, UI, navegação — fonte padrão do `<body>` |
 | `font-fira` | Fira Code (via `next/font/google`, variável `--font-fira-code`) | Elementos "estilo terminal": badges de status (`[ status: ativo ]`), tags de stack tecnológica, comentários decorativos (`/* Diretriz Operacional v1.0 */`), copyright do rodapé |
 

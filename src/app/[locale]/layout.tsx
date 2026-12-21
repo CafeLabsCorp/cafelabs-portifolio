@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Inter, Poppins, Fira_Code } from "next/font/google";
+import { Inter, Fira_Code } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -12,7 +13,7 @@ import { Header } from "../../components/layout/header";
 import { Footer } from "../../components/layout/footer";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const poppins = Poppins({ weight: ['400', '600', '700', '900'], subsets: ["latin"], variable: "--font-poppins" });
+const impulso = localFont({ src: "../../fonts/CafeLabsImpulso-Regular.woff2", weight: "400", style: "normal", display: "swap", variable: "--font-impulso" });
 const firaCode = Fira_Code({ subsets: ["latin"], variable: "--font-fira-code" });
 
 const icons: Metadata["icons"] = {
@@ -79,7 +80,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className={`${inter.variable} ${poppins.variable} ${firaCode.variable} font-inter antialiased`}>
+      <body className={`${inter.variable} ${impulso.variable} ${firaCode.variable} font-inter antialiased`}>
         <NextIntlClientProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <MotionProvider>

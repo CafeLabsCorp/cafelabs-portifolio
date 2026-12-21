@@ -43,7 +43,7 @@ export function Footer() {
           <div className="p-4 rounded-full bg-foreground/5 mb-6">
             <Coffee className="w-8 h-8 text-foreground" />
           </div>
-          <h2 className="font-poppins text-4xl md:text-5xl font-bold tracking-tight mb-6">
+          <h2 className="font-impulso text-4xl md:text-5xl font-bold tracking-tight mb-6">
             {t("heading")}
           </h2>
           <p className="font-inter text-foreground/70 text-lg max-w-xl mb-8">
@@ -55,7 +55,7 @@ export function Footer() {
             href={isMobile ? linkMobile : linkDesktop}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center gap-3 px-8 py-4 bg-foreground text-background rounded-full font-poppins font-semibold hover:scale-105 transition-all"
+            className="group flex items-center gap-3 px-8 py-4 bg-foreground text-background rounded-full font-impulso font-semibold hover:scale-105 transition-all"
           >
             {/* Imagem do SVG local carregada pelo Next.js */}
             <Image
@@ -89,7 +89,7 @@ export function Footer() {
 
         {/* Informações Finais e Copyright */}
         <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-borderUI gap-4">
-          <div className="flex items-center gap-2 font-poppins font-semibold text-lg">
+          <div className="flex items-center gap-2 font-impulso font-semibold text-lg">
             Café Labs <span className="text-accent">.</span>
           </div>
 
