@@ -75,8 +75,8 @@ class Slot{constructor(cv,g){this.cv=cv;this.g=g;this.cx=cv.getContext('2d');thi
  knock(){if(RMq||!this.done)return;this.done=false;for(const b of this.B){const d=Math.hypot(b.p.x,b.p.y-2)+.6;b.free=true;b.v.set(b.p.x/d*6+rnd(-1.5,1.5),rnd(0,6),rnd(-2,3));b.w.set(rnd(-8,8),rnd(-8,8),rnd(-8,8));b.at=this.time+1.5+(b.q.y/this.g.h)*.9+rnd(0,.3)}this.busy=4.6}
  still(){for(const b of this.B){b.p.copy(b.t);b.r.set(0,0,0);b.c.copy(b.tc)}this.done=true;this.busy=.05}
  paint(){for(const b of this.B)b.tc.set(this.g.col(b.q));if(RMq||!this.seen)for(const b of this.B)b.c.copy(b.tc);this.busy=Math.max(this.busy,.9)}
- step(dt){this.time+=dt;this.busy-=dt;const k=1-Math.exp(-dt*8),lim=this.g.w*this.u*.75+.6;
-  for(const b of this.B){if(this.time<b.at){if(b.free){b.v.y-=26*dt;b.p.addScaledVector(b.v,dt);b.r.x+=b.w.x*dt;b.r.y+=b.w.y*dt;b.r.z+=b.w.z*dt;const f=this.u*(.5+b.l*.5);if(b.p.y<f){b.p.y=f;b.v.y*=-.3;b.v.x*=.7;b.v.z*=.7;b.w.multiplyScalar(.6)}if(Math.abs(b.p.x)>lim){b.p.x=Math.sign(b.p.x)*lim;b.v.x*=-.4}}}
+ step(dt){this.time+=dt;this.busy-=dt;const k=1-Math.exp(-dt*8),lim=Math.min(this.g.w*this.u*.75+.6,4.2*this.W/this.H-this.u);
+  for(const b of this.B){if(this.time<b.at){if(b.free){b.v.y-=26*dt;b.p.addScaledVector(b.v,dt);b.r.x+=b.w.x*dt;b.r.y+=b.w.y*dt;b.r.z+=b.w.z*dt;const f=this.u*(.5+b.l*.5);if(b.p.y<f){b.p.y=f;b.v.y*=-.3;b.v.x*=.7;b.v.z*=.7;b.w.multiplyScalar(.6)}if(Math.abs(b.p.z)>1.8){b.p.z=Math.sign(b.p.z)*1.8;b.v.z*=-.4}if(Math.abs(b.p.x)>lim){b.p.x=Math.sign(b.p.x)*lim;b.v.x*=-.4}}}
    else{b.free=false;b.v.set(0,0,0);b.p.lerp(b.t,k);b.r.x-=b.r.x*k;b.r.y-=b.r.y*k;b.r.z-=b.r.z*k}b.c.lerp(b.tc,k)}
   if(this.busy<=0&&!this.done){for(const b of this.B){b.p.copy(b.t);b.r.set(0,0,0)}this.done=true}}
  draw(){const n=this.B.length;for(let i=0;i<n;i++){const b=this.B[i];Q.setFromEuler(b.r);im.setMatrixAt(i,M.compose(b.p,Q,V.set(this.u,this.u,this.u)));im.setColorAt(i,b.c)}im.count=n;im.instanceMatrix.needsUpdate=im.instanceColor.needsUpdate=true;
