@@ -8,24 +8,21 @@
     "navLaboratorio": "Laboratório",
     "navSetores": "Setores",
     "cta": "Tomar um Café",
-    "logoAlt": "Logo Café Labs",
     "openMenu": "Abrir Menu"
   },
   "Footer": {
     "heading": "Tem uma hipótese?",
     "description": "Vamos tomar um café, desenhar a arquitetura e construir o seu próximo MVP. A nossa máquina de testes nunca desliga.",
-    "gmailAlt": "Logo do Gmail",
     "ctaPrimary": "Iniciar Experimento",
     "copyEmail": "Usa outro provedor? Copiar e-mail",
     "emailCopied": "E-mail copiado com sucesso!",
-    "developedBy": "Desenvolvido no Café Labs.",
-    "hostedOn": "Hospedado na Vercel."
+    "developedBy": "Desenvolvido no Café Labs."
   },
   "Hero": {
     "badge": "Sandbox_Ativo: v1.0",
     "titleLine1": "Construir. Testar.",
     "titleLine2": "Validar.",
-    "subtitle": "A <strong>Café Labs</strong> é um ecossistema multisetorial onde ideias viram código, design e produto. Criamos MVPs ágeis para validar idéias antes do café esfriar.",
+    "subtitle": "A <strong>Café Labs</strong> é um ecossistema multisetorial onde ideias viram código, design e produto. Criamos MVPs ágeis para validar ideias antes do café esfriar.",
     "ctaPrimary": "Ver Experimentos",
     "ctaSecondary": "Entender o Modelo",
     "scrollHint": "role para ver mais"
@@ -36,18 +33,16 @@
     "directive": "/* Diretriz Operacional v1.0 */",
     "paragraph1": "O modelo tradicional de negócios é lento e caro. O Café Labs funciona como uma incubadora particular: um ambiente seguro para o erro e desenhado para o acerto rápido.",
     "paragraph2": "Nós não criamos planos de negócios de 50 páginas. Nós criamos código, designs e protótipos físicos. Misturamos a energia acolhedora do café com o rigor técnico de um laboratório para descobrir o que realmente tem valor de mercado.",
-    "pilar1Title": "1. Construir (MVP)",
+    "pilar1Title": "Construir",
     "pilar1Desc": "Transformamos hipóteses em versões mínimas viáveis com o menor custo e tempo possíveis. Sem excessos, apenas o núcleo do produto.",
-    "pilar2Title": "2. Medir (Dados)",
+    "pilar2Title": "Testar",
     "pilar2Desc": "Lançamos no mercado real. Coletamos métricas de uso, taxas de conversão e feedback genuíno de usuários reais, não apenas suposições.",
-    "pilar3Title": "3. Aprender (Iteração)",
+    "pilar3Title": "Validar",
     "pilar3Desc": "Analisamos os resultados. Se falhar, matamos a ideia rápido e passamos para a próxima. Se validar, escalamos a infraestrutura e o negócio."
   },
   "BentoGrid": {
     "heading": "O Laboratório.",
     "description": "Nosso portfólio não é uma vitrine de clientes, é um registro de hipóteses testadas. Veja o que estamos rodando nos bastidores.",
-    "statusLabel": "[ status: {status} ]",
-    "openAria": "Abrir {title}",
     "domoDescription": "App de gestão doméstica para famílias e grupos: dispensa compartilhada, lista de compras e organização da casa por membros.",
     "domoStatus": "ATIVO",
     "dindinDescription": "Controle financeiro pessoal por 'caixinhas': receitas entram, são alocadas entre categorias e os gastos saem de cada uma.",

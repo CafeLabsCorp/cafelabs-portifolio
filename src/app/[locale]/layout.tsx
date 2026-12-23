@@ -3,12 +3,11 @@ import { Inter, Fira_Code } from "next/font/google";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import "./globals.css";
 import { routing } from "../../i18n/routing";
 import { ThemeProvider } from "../../providers/theme-provider";
-import { MotionProvider } from "../../providers/motion-provider";
 import { Header } from "../../components/layout/header";
 import { Footer } from "../../components/layout/footer";
 
@@ -77,17 +76,21 @@ export default async function RootLayout({
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
+  setRequestLocale(locale);
 
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <body className={`${inter.variable} ${impulso.variable} ${firaCode.variable} font-inter antialiased`}>
+    <html
+      lang={locale}
+      className={`${inter.variable} ${impulso.variable} ${firaCode.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <body>
         <NextIntlClientProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <MotionProvider>
-              <Header />
-              {children}
-              <Footer />
-            </MotionProvider>
+            <Header />
+            {children}
+            <Footer />
           </ThemeProvider>
         </NextIntlClientProvider>
         <Analytics />

@@ -1,15 +1,23 @@
+import { setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/layout/hero";
 import { Manifesto } from "@/components/layout/manifesto";
 import { BentoGrid } from "@/components/layout/bento-grid";
 import { Setores } from "@/components/layout/setores";
+import { Figures } from "@/components/ui/figures";
 
-export default function Home() {
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
   return (
-    <main className="flex min-h-screen flex-col items-center w-full">
-      <Hero />
-      <Manifesto />
-      <BentoGrid />
-      <Setores />
-    </main>
+    <>
+      <main>
+        <Hero />
+        <Manifesto />
+        <BentoGrid />
+        <Setores />
+      </main>
+      <Figures />
+    </>
   );
 }
