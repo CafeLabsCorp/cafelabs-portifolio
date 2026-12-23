@@ -17,36 +17,32 @@ Não há arquivo `vercel.json` neste repo nem workflow de CI próprio
 command, variáveis de ambiente, se houver), já que não é observável a partir
 do código-fonte.
 
-## Pipeline (inferido do padrão Vercel + GitHub)
+## Pipeline (manual, pela CLI da Vercel)
 
-Este projeto segue o modelo padrão de integração Git da Vercel, sem passo de
-CI/CD customizado neste repositório:
+**Push na `main` não publica.** A integração Git parou de disparar em julho de 2026. A produção é publicada na mão (confirmado em 2026-12-23).
 
-1. Push/merge para `main` no GitHub → Vercel detecta o commit via integração
-   Git e dispara um novo build automaticamente.
-2. Build: `npm install` + `next build` (comando padrão de projeto Next.js na
-   Vercel; não há override em `vercel.json`).
-3. Deploy automático do resultado para o domínio de produção
-   (`cafelabs.net`) assim que o build passa.
-4. Pull requests (quando existirem) recebem Preview Deployments automáticos
-   da Vercel, em domínio único por PR — comportamento padrão da plataforma,
-   não configuração específica deste repo.
+Login, uma vez só, com a conta dona do projeto (time `cafe-labs`), separado de um login pessoal da Vercel:
 
-`TODO: confirmar`: não há evidência no repo de que Preview Deployments
-estejam de fato habilitados/usados no fluxo de trabalho atual — o projeto
-trabalha direto em `main` sem branches de feature (ver `.gitignore`/`git log`:
-único branch é `main`), então na prática o fluxo observado é
-"push em `main` → build → deploy em produção", sem etapa de preview.
+```powershell
+npx.cmd vercel@latest login --global-config "$HOME\.vercel-cafe"
+```
 
-`TODO: confirmar`: em 2026-07-23, os deploys automáticos da Vercel pararam
-de disparar no push pra este projeto e os outros 4 sites da Café Labs
-hospedados na Vercel sob a org `CafeLabsCorp`, exigindo deploy manual no dia
-anterior — causa raiz não confirmada até essa data (candidatos em
-investigação: a instalação/acesso do GitHub App da Vercel na `CafeLabsCorp`,
-ou uma política de Third-party Access mais restritiva na org). Não é
-observável a partir deste repo; verificar o painel da Vercel/configurações
-do GitHub App antes de assumir que o fluxo "push → build automático" acima
-está funcionando de ponta a ponta atualmente.
+Depois, na raiz do repo, publique uma cópia **sem a pasta `.git`** (o plano Hobby bloqueia deploy com metadado de autor de commit):
+
+```powershell
+git archive --format=tar -o "$env:TEMP\site.tar" HEAD
+```
+```powershell
+$d = "$env:TEMP\site-deploy-$(Get-Date -Format yyyyMMddHHmmss)"; mkdir $d; tar -xf "$env:TEMP\site.tar" -C $d; cd $d
+```
+```powershell
+npx.cmd vercel@latest link --yes --project cafelabs-portifolio --scope cafe-labs --global-config "$HOME\.vercel-cafe"
+```
+```powershell
+npx.cmd vercel@latest --prod --yes --global-config "$HOME\.vercel-cafe"
+```
+
+`git archive` só leva o que está commitado, então faça o commit antes. Não há Preview Deployment neste fluxo: confira com `npm run build` e `npm start` antes de publicar.
 
 ## Ambientes
 
@@ -71,5 +67,5 @@ detectadas no código (`next.config.ts` está vazio, sem `env`/`publicRuntimeCon
 Não há mecanismo de rollback customizado neste repo. Em caso de deploy
 quebrado, o caminho padrão é usar o painel da Vercel para "promote" um
 deployment anterior a produção, ou reverter o commit problemático em `main`
-via Git (`git revert`) para disparar um novo build automático.
+via Git (`git revert`) e publicar de novo.
 `TODO: confirmar` se esse é de fato o processo seguido na prática.

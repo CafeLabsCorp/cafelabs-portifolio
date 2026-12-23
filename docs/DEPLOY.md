@@ -17,36 +17,32 @@ pipeline. `TODO: confirmar` the exact project configuration in the Vercel
 dashboard (build command, environment variables, if any), since it's not
 observable from the source code.
 
-## Pipeline (inferred from the standard Vercel + GitHub pattern)
+## Pipeline (manual, via Vercel CLI)
 
-This project follows Vercel's standard Git integration model, with no
-custom CI/CD step in this repository:
+**A push to `main` does not deploy.** The Git integration stopped triggering in July 2026. Production is published by hand (confirmed on 2026-12-23).
 
-1. Push/merge to `main` on GitHub → Vercel detects the commit via the Git
-   integration and automatically triggers a new build.
-2. Build: `npm install` + `next build` (the standard command for a Next.js
-   project on Vercel; no override in `vercel.json`).
-3. Automatic deploy of the result to the production domain (`cafelabs.net`)
-   as soon as the build passes.
-4. Pull requests (when they exist) get automatic Vercel Preview Deployments,
-   on a per-PR domain — this is the platform's default behavior, not a
-   repo-specific configuration.
+One-time login with the account that owns the project (team `cafe-labs`), kept apart from any personal Vercel login:
 
-`TODO: confirmar`: there's no evidence in the repo that Preview Deployments
-are actually enabled/used in the current workflow — the project works
-directly on `main` with no feature branches (see `.gitignore`/`git log`: the
-only branch is `main`), so in practice the observed flow is
-"push to `main` → build → deploy to production", with no preview step.
+```powershell
+npx.cmd vercel@latest login --global-config "$HOME\.vercel-cafe"
+```
 
-`TODO: confirmar`: on 2026-07-23, automatic Vercel deploys stopped
-triggering on push for this project and the other 4 Café Labs sites hosted
-on Vercel under the `CafeLabsCorp` org, requiring a manual deploy the day
-before — root cause not confirmed as of that date (candidates under
-investigation: the GitHub App installation/access for Vercel under
-`CafeLabsCorp`, or a stricter Third-party Access policy on the org). Not
-observable from this repo; check the Vercel dashboard/GitHub App settings
-before assuming the "push → automatic build" flow above is currently
-working end-to-end.
+Then, from the repo root, deploy a copy **without the `.git` folder** (the Hobby plan blocks deploys that carry commit author metadata):
+
+```powershell
+git archive --format=tar -o "$env:TEMP\site.tar" HEAD
+```
+```powershell
+$d = "$env:TEMP\site-deploy-$(Get-Date -Format yyyyMMddHHmmss)"; mkdir $d; tar -xf "$env:TEMP\site.tar" -C $d; cd $d
+```
+```powershell
+npx.cmd vercel@latest link --yes --project cafelabs-portifolio --scope cafe-labs --global-config "$HOME\.vercel-cafe"
+```
+```powershell
+npx.cmd vercel@latest --prod --yes --global-config "$HOME\.vercel-cafe"
+```
+
+`git archive` only takes committed files, so commit first. There are no Preview Deployments in this flow: check with `npm run build` and `npm start` before publishing.
 
 ## Environments
 
@@ -71,5 +67,5 @@ code (`next.config.ts` is empty, with no `env`/`publicRuntimeConfig`).
 There's no custom rollback mechanism in this repo. If a deploy breaks, the
 standard path is to use the Vercel dashboard to "promote" a previous
 deployment to production, or revert the problematic commit on `main` via
-Git (`git revert`) to trigger a new automatic build.
+Git (`git revert`) and deploy again.
 `TODO: confirmar` whether this is actually the process followed in practice.
