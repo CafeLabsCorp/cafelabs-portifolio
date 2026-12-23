@@ -31,9 +31,8 @@ Para quem quer entender o negócio por trás do código, veja
 | Framework | Next.js 16 (App Router) |
 | Linguagem | TypeScript |
 | UI | React 19 |
-| Estilização | Tailwind CSS v4 |
-| Animações | Framer Motion |
-| Ícones | Lucide React + SVGs customizados próprios |
+| Estilo | CSS puro |
+| 3D / movimento | three.js, canvas 2D |
 | Tema claro/escuro | `next-themes` |
 | Internacionalização | `next-intl` (idiomas: `pt` padrão, `en`) |
 | Deploy | Vercel |
@@ -85,37 +84,14 @@ plano de adicionar testes — até lá, verifique mudanças manualmente com
 
 ```
 src/
-  proxy.ts             # Middleware do next-intl: resolve idioma, redireciona pra /pt ou /en
-  i18n/
-    routing.ts          # Idiomas (pt padrão, en) e config de roteamento
-    request.ts           # Carrega messages/{locale}.json server-side
-    navigation.ts         # Link/usePathname/useRouter cientes de idioma
-  app/
-    [locale]/
-      layout.tsx          # RootLayout: fontes, resolução de idioma, NextIntlClientProvider + ThemeProvider, Header/Footer fixos
-      page.tsx             # Home: Hero + Manifesto + BentoGrid + Setores
-      globals.css          # Tokens de design (cores, fontes) via @theme do Tailwind v4
-  components/
-    layout/
-      header.tsx        # Nav fixa, logo condicional dark/light, seletor de idioma, menu mobile
-      hero.tsx           # Seção de abertura (100dvh) com CTAs
-      manifesto.tsx      # Metodologia Build/Measure/Learn
-      bento-grid.tsx     # Grid "O Laboratório" — cards dos produtos da Café Labs
-      setores.tsx        # Grid das 4 frentes de negócio (Dev, E-commerce, Moda, Marketing)
-      footer.tsx         # CTA de contato (e-mail) + copyright
-    ui/
-      theme-toggle.tsx           # Botão de alternância claro/escuro
-      language-switcher.tsx       # Botão de alternância PT/EN
-      mind-logo.tsx               # Wordmark SVG do produto "mind"
-      forge-logo.tsx               # Wordmark SVG do Forge Skill Library
-      logo-*.tsx                  # Conceitos de logo alternativos da Café Labs (não usados atualmente — ver docs/ARQUITETURA.pt-br.md)
-  providers/
-    theme-provider.tsx  # Wrapper de next-themes
-messages/
-  en.json / pt.json     # Todas as strings de UI, um namespace por componente
-public/
-  logo_dark.svg / logo_light.svg   # Logo da Café Labs (Jarra-Erlenmeyer)
-  dindin-logo.svg / domo-logo.svg  # Logos dos produtos usados no bento grid
+  proxy.ts, i18n/        # locale routing and messages loading
+  app/[locale]/          # layout, page, globals.css
+  components/layout/     # header, hero, manifesto, bento-grid, setores, footer
+  components/ui/         # logo, theme toggle, language switcher, figures loader
+  lib/                   # block figures (three.js) and contact liquid
+  providers/             # theme provider
+messages/                # en.json / pt.json
+public/                  # favicons
 ```
 
 ## Documentação
