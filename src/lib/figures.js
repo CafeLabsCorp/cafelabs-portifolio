@@ -12,9 +12,16 @@ const mix=(a,b,t)=>{const A=rgb(a),B=rgb(b);return toHex(A.map((v,i)=>v+(B[i]-v)
 const flow=t=>{t=Math.max(0,Math.min(1,t));return t<.5?mix(O.c,O.m,t*2):mix(O.m,O.e,t*2-1)};
 // ---------- desenho 2D -> grade de quadradinhos ----------
 const S=700;
-const img=svg=>new Promise((ok,no)=>{const d=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement,vb=d.getAttribute('viewBox').split(/\s+/).map(Number);d.setAttribute('xmlns','http://www.w3.org/2000/svg');d.setAttribute('width',vb[2]);d.setAttribute('height',vb[3]);
- const i=new Image();i.onload=()=>i.decode().catch(()=>{}).then(()=>ok({i,vb}));i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(d))});
-function place({i,vb},fat=0,sx=1){const k=Math.min((S-20)/vb[2],(S-20)/vb[3]),w=vb[2]*k*sx,h=vb[3]*k,ox=(S-w)/2,oy=S-10-h;return{draw:x=>{for(let a=-fat;a<=fat;a+=Math.max(1,fat))for(let b=-fat;b<=fat;b+=Math.max(1,fat))x.drawImage(i,ox+a,oy+b,w,h)},X:v=>ox+(v-vb[0])*k*sx,Y:v=>oy+(v-vb[1])*k}}
+// o SVG é desenhado direto no canvas (Path2D). Carregado como imagem, o Safari do iPhone entregava o desenho em branco.
+function paint(x,el,fill){const tag=el.tagName,at=n=>el.getAttribute(n);x.save();
+ for(const [,op,args] of (at('transform')||'').matchAll(/(\w+)\(([^)]*)\)/g)){const v=args.trim().split(/[\s,]+/).map(Number);
+  if(op=='matrix')x.transform(...v);else if(op=='translate')x.translate(v[0],v[1]||0);else if(op=='scale')x.scale(v[0],v[1]??v[0]);else if(op=='rotate'){x.translate(v[1]||0,v[2]||0);x.rotate(v[0]*Math.PI/180);x.translate(-(v[1]||0),-(v[2]||0))}}
+ if(at('opacity'))x.globalAlpha*=+at('opacity');fill=at('fill')||fill;
+ let p;if(tag=='path')p=new Path2D(at('d'));else if(tag=='circle'){p=new Path2D();p.arc(+at('cx'),+at('cy'),+at('r'),0,Math.PI*2)}
+ if(p){if(fill!='none'){x.fillStyle=fill;x.fill(p,at('fill-rule')||'nonzero')}if(at('stroke')){x.strokeStyle=at('stroke');x.lineWidth=+(at('stroke-width')||1);x.stroke(p)}}
+ for(const c of el.children)paint(x,c,fill);x.restore()}
+const img=svg=>{const el=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement,vb=el.getAttribute('viewBox').split(/\s+/).map(Number);return{el,vb}};
+function place({el,vb},fat=0,sx=1){const k=Math.min((S-20)/vb[2],(S-20)/vb[3]),w=vb[2]*k*sx,h=vb[3]*k,ox=(S-w)/2,oy=S-10-h;return{draw:x=>{for(let a=-fat;a<=fat;a+=Math.max(1,fat))for(let b=-fat;b<=fat;b+=Math.max(1,fat)){x.save();x.translate(ox+a,oy+b);x.scale(w/vb[2],h/vb[3]);x.translate(-vb[0],-vb[1]);paint(x,el,'#000');x.restore()}},X:v=>ox+(v-vb[0])*k*sx,Y:v=>oy+(v-vb[1])*k}}
 function grid(draw,max){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});draw(x);const d=x.getImageData(0,0,S,S).data;
  let x0=S,x1=0,y0=S,y1=0,area=0;for(let y=0;y<S;y++)for(let q=0;q<S;q++)if(d[(y*S+q)*4+3]>110){area++;if(q<x0)x0=q;if(q>x1)x1=q;if(y<y0)y0=y;if(y>y1)y1=y}
  if(!area)throw new Error('desenho vazio');
@@ -31,7 +38,7 @@ const tpl=id=>MARKS[id.slice(2)].trim();
 const F={
  async jarra(){// ticks saem do desenho e voltam como fileiras inteiras, na posição exata do SVG
   const raw=tpl('t-jarra'),ticks=[...raw.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"[^>]*fill="([^"]+)"/g)].map(m=>({x:+m[1],y:+m[2],w:+m[3],h:+m[4],ink:m[5]=='currentColor'}));
-  const p=place(await img(raw.replace(/<rect[^>]*>(<\/rect>)?/g,'').replaceAll('currentColor','#010101'))),g=grid(p.draw,1080);
+  const p=place(img(raw.replace(/<rect[^>]*>(<\/rect>)?/g,'').replaceAll('currentColor','#010101'))),g=grid(p.draw,1080);
   for(const q of g.cells)q.k=q.r<128?'ink':q.py<p.Y(470)?'smoke':'liq';
   for(const t of ticks){const cy=p.Y(t.y+t.h/2);let best=1e9,row;for(const q of g.cells)if(Math.abs(q.py-cy)<best){best=Math.abs(q.py-cy);row=q.j}const line=g.cells.filter(q=>q.j==row),on=line.filter(q=>q.px>p.X(t.x)&&q.px<p.X(t.x+t.w)&&(!t.ink||line.some(n=>n.i==q.i+1&&n.k=='liq')));for(const q of on)q.mark=t.ink?'ink':'tick'}
   for(const q of g.cells)if(q.mark){q.k=q.mark;q.z=.3}
@@ -42,16 +49,16 @@ const F={
  async dev(){const fam=getComputedStyle(document.documentElement).getPropertyValue('--font-impulso').trim()||'sans-serif';
   // só a fonte própria: a reserva do next/font é local(Arial), que o celular não tem, e derruba o load
   await document.fonts.load('200px '+fam.split(',')[0]).catch(e=>report('fonte do </>',e));const g=grid(x=>{x.font='100px '+fam;const w=x.measureText('</>').width;x.font=100*(S-20)/w+'px '+fam;x.fillText('</>',10,S*.7)},460);return{...g,lay:3,col:q=>flow(q.f)}},
- async dindin(){const p=place(await img(tpl('t-dindin'))),g=grid(p.draw,1000);const c=near(['#3E8A62','#24563C','#E8B04A','#A8660A']);for(const q of g.cells)q.k=c(q);
+ async dindin(){const p=place(img(tpl('t-dindin'))),g=grid(p.draw,1000);const c=near(['#3E8A62','#24563C','#E8B04A','#A8660A']);for(const q of g.cells)q.k=c(q);
   // moeda e o D serifado redesenhados na grade, no centro e no tamanho reais da logo
   const cx=p.X(999.85),cy=p.Y(1122),r=p.Y(1122+236)-cy;let m,bd=1e9;for(const q of g.cells){const d=Math.hypot(q.px-cx,q.py-cy);if(d<r)q.k='#E8B04A';else if(Math.hypot(q.px-cx-r*.07,q.py-cy-r*.09)<r*1.03)q.k='#A8660A';if(d<bd){bd=d;m=q}}
   const D=['111110.','0110011','0110011','0110011','0110011','0110011','0110011','111110.'];const oi=m.i-3,oj=m.j+4;const at=new Map(g.cells.map(q=>[q.i+','+q.j,q]));
   D.forEach((l,y)=>[...l].forEach((ch,x)=>{const q=at.get((oi+x)+','+(oj-y));if(q&&ch=='1'){q.k='#8A5206';q.z=.45}}));
   return{...g,lay:2,col:q=>q.k}},
- async domo(){const A=await img(tpl('t-domo')),g=grid(place(A).draw,760),c=near(['#2C4A7C','#16233D']);for(const q of g.cells)q.k=c(q)=='#2C4A7C';return{...g,lay:3,col:q=>isDark()?(q.k?'#5F83B8':'#9BB8DE'):(q.k?'#2C4A7C':'#16233D')}},
- async micare(){const g=grid(place(await img(tpl('t-micare')),5).draw,820);return{...g,lay:2,col:()=>isDark()?'#FAC9FF':'#781B80'}},
- async mind(){const g=grid(place(await img(tpl('t-mind').replaceAll('currentColor','#010101').replace(/<path[^>]*opacity="0\.2"[^>]*>(<\/path>)?/,''))).draw,820),c=near(['#010101','#3fb950']);for(const q of g.cells)q.k=c(q)=='#010101';return{...g,lay:2,col:q=>q.k?INK():'#3fb950'}},
- async forge(){const g=grid(place(await img(tpl('t-forge').replaceAll('currentColor','#010101'))).draw,900),c=near(['#010101','#EFAC39']);for(const q of g.cells)q.k=c(q)=='#010101';return{...g,lay:2,col:q=>q.k?INK():'#EFAC39'}}
+ async domo(){const A=img(tpl('t-domo')),g=grid(place(A).draw,760),c=near(['#2C4A7C','#16233D']);for(const q of g.cells)q.k=c(q)=='#2C4A7C';return{...g,lay:3,col:q=>isDark()?(q.k?'#5F83B8':'#9BB8DE'):(q.k?'#2C4A7C':'#16233D')}},
+ async micare(){const g=grid(place(img(tpl('t-micare')),5).draw,820);return{...g,lay:2,col:()=>isDark()?'#FAC9FF':'#781B80'}},
+ async mind(){const g=grid(place(img(tpl('t-mind').replaceAll('currentColor','#010101').replace(/<path[^>]*opacity="0\.2"[^>]*>(<\/path>)?/,''))).draw,820),c=near(['#010101','#3fb950']);for(const q of g.cells)q.k=c(q)=='#010101';return{...g,lay:2,col:q=>q.k?INK():'#3fb950'}},
+ async forge(){const g=grid(place(img(tpl('t-forge').replaceAll('currentColor','#010101'))).draw,900),c=near(['#010101','#EFAC39']);for(const q of g.cells)q.k=c(q)=='#010101';return{...g,lay:2,col:q=>q.k?INK():'#EFAC39'}}
 };
 // ---------- um renderizador só; cada figura copia o resultado para o seu canvas, que rola com a página ----------
 export function mountFigures(){
@@ -90,7 +97,7 @@ class Slot{constructor(cv,g){this.cv=cv;this.g=g;this.cx=cv.getContext('2d');thi
   R.setViewport(0,0,this.W,this.H);R.setScissor(0,0,this.W,this.H);R.clear();R.render(sc,cam);this.cx.clearRect(0,0,this.W,this.H);this.cx.drawImage(R.domElement,0,R.domElement.height-this.H,this.W,this.H,0,0,this.W,this.H)}}
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=E3();
 // uma figura que falha some sozinha; as outras continuam
-for(const cv of document.querySelectorAll('canvas[data-f]')){const name=cv.dataset.f;log('montando '+name);try{let g;/* no Safari o desenho às vezes sai vazio na primeira vez: tenta até 3 */for(let n=1;;n++)try{g=await F[name]();break}catch(e){if(n>2)throw e;log('de novo '+name+': '+e.message);await new Promise(r=>setTimeout(r,150*n))}if(dead)return;slots.push(new Slot(cv,g));log('ok '+name)}catch(e){report(name,e);const st=cv.closest('.st');if(st)st.style.visibility='hidden'}}
+for(const cv of document.querySelectorAll('canvas[data-f]')){const name=cv.dataset.f;log('montando '+name);try{const g=await F[name]();if(dead)return;slots.push(new Slot(cv,g));log('ok '+name)}catch(e){report(name,e);const st=cv.closest('.st');if(st)st.style.visibility='hidden'}}
 if(!slots.length){fail();destroy();return}
 const fitR=()=>R.setSize(Math.max(...slots.map(s=>s.W)),Math.max(...slots.map(s=>s.H)),false);fitR();
 let prev=0;const wake=()=>{if(!raf&&!document.hidden){prev=performance.now();raf=requestAnimationFrame(tick)}};
