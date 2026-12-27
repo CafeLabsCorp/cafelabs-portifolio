@@ -13,10 +13,11 @@ const flow=t=>{t=Math.max(0,Math.min(1,t));return t<.5?mix(O.c,O.m,t*2):mix(O.m,
 // ---------- desenho 2D -> grade de quadradinhos ----------
 const S=700;
 const img=svg=>new Promise((ok,no)=>{const d=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement,vb=d.getAttribute('viewBox').split(/\s+/).map(Number);d.setAttribute('xmlns','http://www.w3.org/2000/svg');d.setAttribute('width',vb[2]);d.setAttribute('height',vb[3]);
- const i=new Image();i.onload=()=>ok({i,vb});i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(d))});
+ const i=new Image();i.onload=()=>i.decode().catch(()=>{}).then(()=>ok({i,vb}));i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(d))});
 function place({i,vb},fat=0,sx=1){const k=Math.min((S-20)/vb[2],(S-20)/vb[3]),w=vb[2]*k*sx,h=vb[3]*k,ox=(S-w)/2,oy=S-10-h;return{draw:x=>{for(let a=-fat;a<=fat;a+=Math.max(1,fat))for(let b=-fat;b<=fat;b+=Math.max(1,fat))x.drawImage(i,ox+a,oy+b,w,h)},X:v=>ox+(v-vb[0])*k*sx,Y:v=>oy+(v-vb[1])*k}}
 function grid(draw,max){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});draw(x);const d=x.getImageData(0,0,S,S).data;
  let x0=S,x1=0,y0=S,y1=0,area=0;for(let y=0;y<S;y++)for(let q=0;q<S;q++)if(d[(y*S+q)*4+3]>110){area++;if(q<x0)x0=q;if(q>x1)x1=q;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(!area)throw new Error('desenho vazio');
  const w=x1-x0+1,h=y1-y0+1;
  for(let st=Math.sqrt(area/max)*.94;;st*=1.012){const nx=Math.round(w/st),sx=(x0+x1)/2-(nx-1)/2*st,out=[];
   for(let j=0,y=y1+.5-st/2;y>y0-st*.3;y-=st,j++)for(let i=0;i<nx;i++){const X=sx+i*st;let n=0,r=0,g=0,b=0;
@@ -89,7 +90,7 @@ class Slot{constructor(cv,g){this.cv=cv;this.g=g;this.cx=cv.getContext('2d');thi
   R.setViewport(0,0,this.W,this.H);R.setScissor(0,0,this.W,this.H);R.clear();R.render(sc,cam);this.cx.clearRect(0,0,this.W,this.H);this.cx.drawImage(R.domElement,0,R.domElement.height-this.H,this.W,this.H,0,0,this.W,this.H)}}
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=E3();
 // uma figura que falha some sozinha; as outras continuam
-for(const cv of document.querySelectorAll('canvas[data-f]')){const name=cv.dataset.f;log('montando '+name);try{const g=await F[name]();if(dead)return;slots.push(new Slot(cv,g));log('ok '+name)}catch(e){report(name,e);const st=cv.closest('.st');if(st)st.style.visibility='hidden'}}
+for(const cv of document.querySelectorAll('canvas[data-f]')){const name=cv.dataset.f;log('montando '+name);try{let g;/* no Safari o desenho às vezes sai vazio na primeira vez: tenta até 3 */for(let n=1;;n++)try{g=await F[name]();break}catch(e){if(n>2)throw e;log('de novo '+name+': '+e.message);await new Promise(r=>setTimeout(r,150*n))}if(dead)return;slots.push(new Slot(cv,g));log('ok '+name)}catch(e){report(name,e);const st=cv.closest('.st');if(st)st.style.visibility='hidden'}}
 if(!slots.length){fail();destroy();return}
 const fitR=()=>R.setSize(Math.max(...slots.map(s=>s.W)),Math.max(...slots.map(s=>s.H)),false);fitR();
 let prev=0;const wake=()=>{if(!raf&&!document.hidden){prev=performance.now();raf=requestAnimationFrame(tick)}};
