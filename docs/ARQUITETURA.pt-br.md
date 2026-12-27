@@ -33,7 +33,9 @@ tela desenha todas e copia o resultado para cada canvas.
 e chama a limpeza ao desmontar (troca de idioma): listeners, observers,
 `requestAnimationFrame` e o contexto WebGL são liberados. Com movimento
 reduzido as figuras já nascem montadas. Sem WebGL (ou se o pacote falhar),
-`body.sem3d` esconde as áreas das figuras.
+`body.sem3d` esconde as áreas das figuras. Uma figura que falha sozinha só
+esconde a própria área. Com `?debug` no endereço, a página escreve na tela o que
+carregou e o que falhou (`lib/debug.js`).
 Qualidade automática: se os quadros da animação demoram (mediana de 30 acima de
 38 ms), o PC passa a desenhar sem sombra e em resolução 1x até recarregar.
 

@@ -3,6 +3,7 @@
 // Carregado por import dinâmico depois do texto; mountFigures() devolve a função que desmonta tudo.
 import * as THREE from 'three';
 import { MARKS } from './figure-marks';
+import { log, report } from './debug';
 const isDark=()=>document.documentElement.classList.contains('dark');
 const O={c:'#FF9A2E',m:'#FF5411',e:'#D93A00'};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),toHex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
@@ -53,7 +54,7 @@ const F={
 export function mountFigures(){
 const RMq=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fail=()=>document.body.classList.add('sem3d');
-let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch{fail();return()=>{}}
+let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){report('renderizador 3D',e);fail();return()=>{}}
 const off=new AbortController(),signal=off.signal;let dead=false,raf=0,io,ro,mo,geo,mat,im,floorGeo,floorM;
 const destroy=()=>{if(dead)return;dead=true;off.abort();cancelAnimationFrame(raf);raf=0;io?.disconnect();ro?.disconnect();mo?.disconnect();geo?.dispose();mat?.dispose();im?.dispose();floorGeo?.dispose();floorM?.dispose();R.dispose();R.forceContextLoss()};
 (async()=>{
@@ -85,7 +86,9 @@ class Slot{constructor(cv,g){this.cv=cv;this.g=g;this.cx=cv.getContext('2d');thi
   floorM.opacity=isDark()||this.cv.dataset.escuro?.5:.17;grp.rotation.y=this.ry;cam.aspect=this.W/this.H;const d=5/Math.tan(11*Math.PI/180);cam.position.set(0,6.6,d);cam.lookAt(0,3.75,0);cam.updateProjectionMatrix();
   R.setViewport(0,0,this.W,this.H);R.setScissor(0,0,this.W,this.H);R.clear();R.render(sc,cam);this.cx.clearRect(0,0,this.W,this.H);this.cx.drawImage(R.domElement,0,R.domElement.height-this.H,this.W,this.H,0,0,this.W,this.H)}}
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=E3();
-for(const cv of document.querySelectorAll('canvas[data-f]')){const g=await F[cv.dataset.f]();if(dead)return;slots.push(new Slot(cv,g))}
+// uma figura que falha some sozinha; as outras continuam
+for(const cv of document.querySelectorAll('canvas[data-f]')){const name=cv.dataset.f;log('montando '+name);try{const g=await F[name]();if(dead)return;slots.push(new Slot(cv,g));log('ok '+name)}catch(e){report(name,e);const st=cv.closest('.st');if(st)st.style.visibility='hidden'}}
+if(!slots.length){fail();destroy();return}
 const fitR=()=>R.setSize(Math.max(...slots.map(s=>s.W)),Math.max(...slots.map(s=>s.H)),false);fitR();
 let prev=0;const wake=()=>{if(!raf&&!document.hidden){prev=performance.now();raf=requestAnimationFrame(tick)}};
 // qualidade automática: se os quadros seguidos demoram, este PC passa a desenhar sem sombra e em resolução 1x
@@ -99,6 +102,6 @@ for(const s of slots){io.observe(s.cv);if(RMq){s.still();continue}
  if(!s.cv.closest('a'))s.cv.addEventListener('click',()=>{s.knock();wake()},{signal})}
 let dark=isDark();mo=new MutationObserver(()=>{if(dark===isDark())return;dark=isDark();slots.forEach(s=>s.paint());wake()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 ro=new ResizeObserver(es=>{for(const e of es){const s=slots.find(s=>s.cv==e.target),r=s.cv.getBoundingClientRect();if(Math.abs(Math.round(r.width*DPR)-s.W)>1||Math.abs(Math.round(r.height*DPR)-s.H)>1){s.size();fitR();if(s.seen&&s.done){s.still()}s.draw()}}wake()});for(const s of slots)ro.observe(s.cv);document.addEventListener('visibilitychange',wake,{signal});wake();
-})().catch(e=>{console.error(e);fail();destroy()});
+})().catch(e=>{report('figuras',e);fail();destroy()});
 return destroy;
 }

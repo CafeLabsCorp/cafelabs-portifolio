@@ -33,7 +33,9 @@ WebGL renderer draws them all and copies the result into each canvas.
 text is on screen, and calls the returned cleanup on unmount (language switch):
 listeners, observers, `requestAnimationFrame` and the WebGL context are
 released. With reduced motion the figures render already assembled. Without
-WebGL (or if the chunk fails) `body.sem3d` hides the figure areas.
+WebGL (or if the chunk fails) `body.sem3d` hides the figure areas. A single
+figure that fails only hides its own area. With `?debug` in the URL the page
+prints on screen what loaded and what failed (`lib/debug.js`).
 Automatic quality: if animation frames are slow (median of 30 above 38 ms), the
 page draws without shadows at 1x resolution until reload.
 
