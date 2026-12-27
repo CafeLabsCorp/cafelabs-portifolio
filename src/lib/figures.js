@@ -61,10 +61,12 @@ R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(22,1,1,80);
 sc.add(new THREE.HemisphereLight(0xffffff,0xffeee2,1.95));const sun=new THREE.DirectionalLight(0xffffff,1.9);sun.position.set(-6,15,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-9,near:1,far:50});sun.shadow.normalBias=.05;sun.shadow.radius=3;sc.add(sun);
 floorM=new THREE.ShadowMaterial({color:0x2a1206,opacity:.2});floorGeo=new THREE.PlaneGeometry(90,90);const fl=new THREE.Mesh(floorGeo,floorM);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
-const s=new THREE.Shape(),a=.43,q=.34,t=.08;s.moveTo(-a+t,-a);s.lineTo(a-q,-a);s.quadraticCurveTo(a,-a,a,-a+q);s.lineTo(a,a-t);s.quadraticCurveTo(a,a,a-t,a);s.lineTo(-a+q,a);s.quadraticCurveTo(-a,a,-a,a-q);s.lineTo(-a,-a+t);s.quadraticCurveTo(-a,-a,-a+t,-a);
-geo=new THREE.ExtrudeGeometry(s,{depth:.86,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:1,curveSegments:4});geo.translate(0,0,-.43);
+// quadradinho sem chanfro (44 triângulos): a sombra desenha tudo de novo, então cada triângulo pesa dobrado
+const s=new THREE.Shape(),a=.48,q=.37,t=.09;s.moveTo(-a+t,-a);s.lineTo(a-q,-a);s.quadraticCurveTo(a,-a,a,-a+q);s.lineTo(a,a-t);s.quadraticCurveTo(a,a,a-t,a);s.lineTo(-a+q,a);s.quadraticCurveTo(-a,a,-a,a-q);s.lineTo(-a,-a+t);s.quadraticCurveTo(-a,-a,-a+t,-a);
+geo=new THREE.ExtrudeGeometry(s,{depth:.96,bevelEnabled:false,curveSegments:2});geo.translate(0,0,-.48);
 const MAX=2300;mat=new THREE.MeshLambertMaterial();im=new THREE.InstancedMesh(geo,mat,MAX);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.setColorAt(0,new THREE.Color());const grp=new THREE.Group();grp.add(im);sc.add(grp);
-const rnd=(a,b)=>a+Math.random()*(b-a),E3=()=>new THREE.Vector3(),DPR=Math.min(devicePixelRatio||1,2);
+const rnd=(a,b)=>a+Math.random()*(b-a),E3=()=>new THREE.Vector3();
+let DPR=Math.min(devicePixelRatio||1,2);
 const slots=[];
 class Slot{constructor(cv,g){this.cv=cv;this.g=g;this.cx=cv.getContext('2d');this.B=[];this.ry=this.tr=cv.dataset.vira?+cv.dataset.vira:-.16;this.seen=this.done=false;this.busy=0;this.time=0;
   for(const q of g.cells)for(let l=0;l<g.lay;l++)this.B.push({q,l,p:E3(),v:E3(),t:E3(),r:new THREE.Euler(),w:E3(),c:new THREE.Color(g.col(q)),tc:new THREE.Color(g.col(q)),at:0,free:false,s:1});this.size();this.pile()}
@@ -86,7 +88,11 @@ const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=E3();
 for(const cv of document.querySelectorAll('canvas[data-f]')){const g=await F[cv.dataset.f]();if(dead)return;slots.push(new Slot(cv,g))}
 const fitR=()=>R.setSize(Math.max(...slots.map(s=>s.W)),Math.max(...slots.map(s=>s.H)),false);fitR();
 let prev=0;const wake=()=>{if(!raf&&!document.hidden){prev=performance.now();raf=requestAnimationFrame(tick)}};
-function tick(n){raf=0;const dt=Math.min(.034,(n-prev)/1000);prev=n;let go=false;for(const s of slots){if(!s.vis)continue;const turn=Math.abs(s.tr-s.ry)>.002;if(s.busy>0||turn){if(!RMq)s.step(dt);else s.busy=0;s.ry+=(s.tr-s.ry)*.09;s.draw();go=true}}if(go)raf=requestAnimationFrame(tick)}
+// qualidade automática: se os quadros seguidos demoram, este PC passa a desenhar sem sombra e em resolução 1x
+let gaps=[],seq=false,lite=false;
+const watch=gap=>{if(lite||gap>250)return;/* pausa longa é janela em segundo plano, não PC lento */gaps.push(gap);if(gaps.length<30)return;const med=gaps.sort((a,b)=>a-b)[15];gaps=[];if(med<=38)return;/* 38 ms: abaixo de ~26 quadros por segundo (30 fps de economia de bateria não conta) */
+ lite=true;DPR=1;sun.castShadow=false;fl.visible=false;for(const s of slots){s.size();if(s.done)s.still()}fitR();for(const s of slots)s.draw()};
+function tick(n){raf=0;if(seq)watch(n-prev);const dt=Math.min(.034,(n-prev)/1000);prev=n;let go=false;for(const s of slots){if(!s.vis)continue;const turn=Math.abs(s.tr-s.ry)>.002;if(s.busy>0||turn){if(!RMq)s.step(dt);else s.busy=0;s.ry+=(s.tr-s.ry)*.09;s.draw();go=true}}seq=go;if(go)raf=requestAnimationFrame(tick)}
 io=new IntersectionObserver(es=>{for(const e of es){const s=slots.find(s=>s.cv==e.target);s.vis=e.isIntersecting;if(s.vis){s.busy=Math.max(s.busy,.05);if(!s.seen&&e.intersectionRatio>.35){s.seen=true;RMq?s.still():s.build()}}}wake()},{threshold:[0,.36,.6]});
 for(const s of slots){io.observe(s.cv);if(RMq){s.still();continue}
  const hot=s.cv.closest('[data-hot]')||s.cv,base=s.tr;hot.addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;const r=hot.getBoundingClientRect();s.tr=((e.clientX-r.left)/r.width-.5)*.9;wake()},{passive:true,signal});hot.addEventListener('pointerleave',()=>{s.tr=base;wake()},{signal});

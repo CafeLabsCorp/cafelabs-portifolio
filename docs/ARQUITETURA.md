@@ -34,6 +34,8 @@ text is on screen, and calls the returned cleanup on unmount (language switch):
 listeners, observers, `requestAnimationFrame` and the WebGL context are
 released. With reduced motion the figures render already assembled. Without
 WebGL (or if the chunk fails) `body.sem3d` hides the figure areas.
+Automatic quality: if animation frames are slow (median of 30 above 38 ms), the
+page draws without shadows at 1x resolution until reload.
 
 ## Contact liquid (`src/lib/liquid.js`)
 
